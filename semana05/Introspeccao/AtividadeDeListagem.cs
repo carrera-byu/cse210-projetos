@@ -34,11 +34,17 @@ public class AtividadeDeListagem : Atividade
         while (DateTime.Now < fim)
         {
             Console.Write("> ");
-            Console.ReadLine();
-            contador++;
+            string resposta = Console.ReadLine();
+            // RUBRICA: solo cuenta si el usuario realmente escribió algo
+            // Antes contaba hasta los Enter vacíos
+            if (!string.IsNullOrWhiteSpace(resposta))
+            {
+                contador++;
+            }
         }
 
         Console.WriteLine($"Você listou {contador} itens!");
         ExibirMensagemFinal();
+        SalvarLog();
     }
 }

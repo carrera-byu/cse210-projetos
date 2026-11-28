@@ -5,6 +5,8 @@ public class AtividadeDeReflexao : Atividade
 {
     private List<string> _reflexoes;
     private List<string> _perguntas;
+    // RUBRICA: para no repetir preguntas hasta usar todas
+    private List<int> _perguntasUsadas;
 
     public AtividadeDeReflexao() : base("Reflexão", "Esta atividade ajudará você a refletir sobre momentos em que você demonstrou força e resiliência.", 30)
     {
@@ -27,6 +29,8 @@ public class AtividadeDeReflexao : Atividade
             "O que você poderia aprender com essa experiência que se aplica a outras situações?",
             "Como você pode manter essa experiência em mente no futuro?"
         };
+
+        _perguntasUsadas = new List<int>();
     }
 
     public void Executar()
@@ -51,6 +55,7 @@ public class AtividadeDeReflexao : Atividade
         }
 
         ExibirMensagemFinal();
+        SalvarLog();
     }
 
     public string ObterReflexoesAleatorias()
@@ -59,10 +64,24 @@ public class AtividadeDeReflexao : Atividade
         return _reflexoes[random.Next(_reflexoes.Count)];
     }
 
+    // RUBRICA 20 pts: NO repetir pregunta hasta haber mostrado todas
     public string ObterPerguntasAleatorias()
     {
+        // Si ya usamos todas, limpiamos y volvemos a empezar
+        if (_perguntasUsadas.Count >= _perguntas.Count)
+        {
+            _perguntasUsadas.Clear();
+        }
+
         Random random = new Random();
-        return _perguntas[random.Next(_perguntas.Count)];
+        int indice;
+        do
+        {
+            indice = random.Next(_perguntas.Count);
+        } while (_perguntasUsadas.Contains(indice));
+
+        _perguntasUsadas.Add(indice);
+        return _perguntas[indice];
     }
 
     public void ExibirReflexoes()

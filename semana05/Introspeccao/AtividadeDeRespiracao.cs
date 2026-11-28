@@ -23,5 +23,6 @@ public class AtividadeDeRespiracao : Atividade
         }
 
         ExibirMensagemFinal();
+        SalvarLog();
     }
 }
