@@ -1,28 +1,27 @@
 public abstract class Meta
 {
-    protected string _nomeCurto;
+    protected string _nome;
     protected string _descricao;
     protected int _pontos;
+    protected bool _estaCompleta = false;
 
-    public Meta(string name, string description, int points)
+    public Meta(string nome, string descricao, int pontos)
     {
-        _nomeCurto = name;
-        _descricao = description;
-        _pontos = points;
+        _nome = nome;
+        _descricao = descricao;
+        _pontos = pontos;
     }
 
     public abstract int RegistrarEvento();
-    public abstract bool EstaConcluida();
-    public abstract string ObterRepresentacaoEmTexto();
 
-    public virtual string ObterDetalhesEmTexto()
+    public virtual string ObterDetalhesTexto()
     {
-        string checkbox = EstaConcluida() ? "[X]" : "[ ]";
-        return $"{checkbox} {_nomeCurto} ({_descricao})";
+        string marca = _estaCompleta ? "[X]" : "[ ]";
+        return $"{marca} {_nome} ({_descricao})";
     }
 
-    public string ObterNomeCurto()
+    public virtual string ObterRepresentacaoEmTexto()
     {
-        return _nomeCurto;
+        return $"Meta:{_nome},{_descricao},{_pontos},{_estaCompleta}";
     }
 }

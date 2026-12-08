@@ -1,133 +1,105 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+
 public class GerenciadorDeMetas
 {
-    private List<Meta> _metas;
-    private int _pontuacao;
-
-    public GerenciadorDeMetas()
-    {
-        _metas = new List<Meta>();
-        _pontuacao = 0;
-    }
+    private List<Meta> _metas = new List<Meta>();
+    private int _pontuacao = 0;
 
     public void Iniciar()
     {
         string escolha = "";
         while (escolha != "6")
         {
-            ExibirInfoJogador();
-            Console.WriteLine("Opções do Menu:");
-            Console.WriteLine("  1. Criar Nova Meta");
-            Console.WriteLine("  2. Listar Metas");
-            Console.WriteLine("  3. Salvar Metas");
-            Console.WriteLine("  4. Carregar Metas");
-            Console.WriteLine("  5. Registrar Evento");
-            Console.WriteLine("  6. Sair");
-            Console.Write("Selecione uma opção do menu: ");
+            ExibirPontuacao();
+            Console.WriteLine("\nOpções do Menu:");
+            Console.WriteLine(" 1. Criar Nova Meta");
+            Console.WriteLine(" 2. Listar Metas");
+            Console.WriteLine(" 3. Salvar Metas");
+            Console.WriteLine(" 4. Carregar Metas");
+            Console.WriteLine(" 5. Registrar Evento");
+            Console.WriteLine(" 6. Sair");
+            Console.Write("Selecione uma opção: ");
             escolha = Console.ReadLine();
 
             if (escolha == "1") CriarMeta();
-            else if (escolha == "2") ListarDetalhesMetas();
-            else if (escolha == "3") SalvarMetas();
-            else if (escolha == "4") CarregarMetas();
+            else if (escolha == "2") ListarMetas();
+            else if (escolha == "3") Salvar();
+            else if (escolha == "4") Carregar();
             else if (escolha == "5") RegistrarEvento();
         }
     }
 
-    public void ExibirInfoJogador()
+    public void ExibirPontuacao()
     {
-        Console.WriteLine($"\nVocê tem {_pontuacao} pontos.\n");
+        int nivel = (_pontuacao / 1000) + 1;
+        string titulo = nivel >= 10 ? "Unicórnio Ninja Lendário" : nivel >= 5 ? "Guerreiro Eterno" : nivel >= 3 ? "Aprendiz Focado" : "Iniciante da Missão";
+        Console.WriteLine($"\nVocê tem {_pontuacao} pontos - Nível {nivel}: {titulo}");
     }
 
-    public void ListarNomesMetas()
+    public void ListarMetas()
     {
-        for (int i = 0; i < _metas.Count; i++)
-        {
-            Console.WriteLine($"{i + 1}. {_metas[i].ObterNomeCurto()}");
-        }
-    }
-
-    public void ListarDetalhesMetas()
-    {
-        Console.WriteLine("\nAs metas são:");
-        for (int i = 0; i < _metas.Count; i++)
-        {
-            Console.WriteLine($"{i + 1}. {_metas[i].ObterDetalhesEmTexto()}");
-        }
-        Console.WriteLine();
+        Console.WriteLine("\nSuas metas são:");
+        for (int i = 0; i < _metas.Count; i++) Console.WriteLine($"{i + 1}. {_metas[i].ObterDetalhesTexto()}");
     }
 
     public void CriarMeta()
     {
-        Console.WriteLine("Os tipos de Metas são:");
-        Console.WriteLine("  1. Meta Simples");
-        Console.WriteLine("  2. Meta Eterna");
-        Console.WriteLine("  3. Meta de Lista de Tarefas");
-        Console.Write("Qual tipo de meta você gostaria de criar? ");
-        string tipo = Console.ReadLine();
-
-        Console.Write("Qual é o nome da sua meta? ");
-        string nome = Console.ReadLine();
-        Console.Write("Qual é uma breve descrição dela? ");
-        string descricao = Console.ReadLine();
-        Console.Write("Qual é a quantidade de pontos associada a esta meta? ");
-        int pontos = int.Parse(Console.ReadLine());
-
-        if (tipo == "1") _metas.Add(new MetaSimples(nome, descricao, pontos));
-        else if (tipo == "2") _metas.Add(new MetaEterna(nome, descricao, pontos));
+        Console.WriteLine("Qual tipo? 1. Simples 2. Eterna 3. Lista 4. Negativa");
+        Console.Write("Escolha: "); string tipo = Console.ReadLine();
+        Console.Write("Nome: "); string nome = Console.ReadLine();
+        Console.Write("Descrição: "); string desc = Console.ReadLine();
+        Console.Write("Pontos: "); int pontos = int.Parse(Console.ReadLine());
+        if (tipo == "1") _metas.Add(new MetaSimples(nome, desc, pontos));
+        else if (tipo == "2") _metas.Add(new MetaEterna(nome, desc, pontos));
         else if (tipo == "3")
         {
-            Console.Write("Quantas vezes essa meta precisa ser cumprida para ganhar um bônus? ");
-            int alvo = int.Parse(Console.ReadLine());
-            Console.Write("Qual é o bônus por cumpri-la tantas vezes? ");
-            int bonus = int.Parse(Console.ReadLine());
-            _metas.Add(new MetaDeListaDeTarefas(nome, descricao, pontos, alvo, bonus));
+            Console.Write("Quantas vezes? "); int alvo = int.Parse(Console.ReadLine());
+            Console.Write("Bônus: "); int bonus = int.Parse(Console.ReadLine());
+            _metas.Add(new MetaListaDeTarefas(nome, desc, pontos, alvo, bonus));
         }
+        else if (tipo == "4") _metas.Add(new MetaNegativa(nome, desc, pontos));
     }
 
     public void RegistrarEvento()
     {
-        ListarNomesMetas();
-        Console.Write("Qual meta você cumpriu? ");
-        int indice = int.Parse(Console.ReadLine()) - 1;
+        ListarMetas();
+        Console.Write("Qual meta? "); int indice = int.Parse(Console.ReadLine()) - 1;
         int ganhos = _metas[indice].RegistrarEvento();
         _pontuacao += ganhos;
-        Console.WriteLine($"Parabéns! Você ganhou {ganhos} pontos!");
+        Console.WriteLine($"Você ganhou {ganhos} pontos!");
     }
 
-    public void SalvarMetas()
+    public void Salvar()
     {
-        Console.Write("Qual é o nome do arquivo para o arquivo de metas? ");
-        string nomeArquivo = Console.ReadLine();
-        using (StreamWriter saida = new StreamWriter(nomeArquivo))
+        Console.Write("Nome do arquivo: "); string arquivo = Console.ReadLine();
+        using (StreamWriter saida = new StreamWriter(arquivo))
         {
             saida.WriteLine(_pontuacao);
-            foreach (Meta m in _metas)
-            {
-                saida.WriteLine(m.ObterRepresentacaoEmTexto());
-            }
+            foreach (Meta m in _metas) saida.WriteLine(m.ObterRepresentacaoEmTexto());
         }
     }
 
-    public void CarregarMetas()
+    public void Carregar()
     {
-        Console.Write("Qual é o nome do arquivo para o arquivo de metas? ");
-        string nomeArquivo = Console.ReadLine();
-        string[] linhas = File.ReadAllLines(nomeArquivo);
+        Console.Write("Nome do arquivo: "); string arquivo = Console.ReadLine();
+        string[] linhas = File.ReadAllLines(arquivo);
         _pontuacao = int.Parse(linhas[0]);
         _metas.Clear();
-
         for (int i = 1; i < linhas.Length; i++)
         {
             string[] partes = linhas[i].Split(":");
-            string tipo = partes[0];
             string[] dados = partes[1].Split(",");
-
-            if (tipo == "MetaSimples")
-                _metas.Add(new MetaSimples(dados[0], dados[1], int.Parse(dados[2]), bool.Parse(dados[3])));
-            else if (tipo == "MetaEterna")
-                _metas.Add(new MetaEterna(dados[0], dados[1], int.Parse(dados[2])));
-            else if (tipo == "MetaDeListaDeTarefas")
-                _metas.Add(new MetaDeListaDeTarefas(dados[0], dados[1], int.Parse(dados[2]), int.Parse(dados[4]), int.Parse(dados[3]), int.Parse(dados[5])));
+            if (partes[0] == "MetaSimples") _metas.Add(new MetaSimples(dados[0], dados[1], int.Parse(dados[2])));
+            else if (partes[0] == "MetaEterna") _metas.Add(new MetaEterna(dados[0], dados[1], int.Parse(dados[2])));
+            else if (partes[0] == "MetaListaDeTarefas")
+            {
+                var m = new MetaListaDeTarefas(dados[0], dados[1], int.Parse(dados[2]), int.Parse(dados[4]), int.Parse(dados[6]));
+                m.DefinirProgresso(int.Parse(dados[5]), bool.Parse(dados[3]));
+                _metas.Add(m);
+            }
+            else if (partes[0] == "MetaNegativa") _metas.Add(new MetaNegativa(dados[0], dados[1], int.Parse(dados[2])));
         }
     }
 }

@@ -1,34 +1,14 @@
 public class MetaSimples : Meta
 {
-    private bool _estaConcluida;
-
-    public MetaSimples(string name, string description, int points) : base(name, description, points)
-    {
-        _estaConcluida = false;
-    }
-
-    public MetaSimples(string name, string description, int points, bool isComplete) : base(name, description, points)
-    {
-        _estaConcluida = isComplete;
-    }
-
+    public MetaSimples(string nome, string descricao, int pontos) : base(nome, descricao, pontos) { }
     public override int RegistrarEvento()
     {
-        if (!_estaConcluida)
-        {
-            _estaConcluida = true;
-            return _pontos;
-        }
-        return 0;
+        if (_estaCompleta) return 0;
+        _estaCompleta = true;
+        return _pontos;
     }
-
-    public override bool EstaConcluida()
-    {
-        return _estaConcluida;
-    }
-
     public override string ObterRepresentacaoEmTexto()
     {
-        return $"MetaSimples:{_nomeCurto},{_descricao},{_pontos},{_estaConcluida}";
+        return $"MetaSimples:{_nome},{_descricao},{_pontos},{_estaCompleta}";
     }
 }
