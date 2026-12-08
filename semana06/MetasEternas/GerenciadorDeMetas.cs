@@ -11,25 +11,25 @@ public class GerenciadorDeMetas
 
     public void Iniciar()
     {
-        string choice = "";
-        while (choice != "6")
+        string escolha = "";
+        while (escolha != "6")
         {
             ExibirInfoJogador();
             Console.WriteLine("Opções do Menu:");
-            Console.WriteLine("  1. Create New Meta");
-            Console.WriteLine("  2. List Metas");
-            Console.WriteLine("  3. Save Metas");
-            Console.WriteLine("  4. Load Metas");
+            Console.WriteLine("  1. Criar Nova Meta");
+            Console.WriteLine("  2. Listar Metas");
+            Console.WriteLine("  3. Salvar Metas");
+            Console.WriteLine("  4. Carregar Metas");
             Console.WriteLine("  5. Registrar Evento");
             Console.WriteLine("  6. Sair");
-            Console.Write("Select a choice from the menu: ");
-            choice = Console.ReadLine();
+            Console.Write("Selecione uma opção do menu: ");
+            escolha = Console.ReadLine();
 
-            if (choice == "1") CriarMeta();
-            else if (choice == "2") ListarDetalhesMetas();
-            else if (choice == "3") SalvarMetas();
-            else if (choice == "4") CarregarMetas();
-            else if (choice == "5") RegistrarEvento();
+            if (escolha == "1") CriarMeta();
+            else if (escolha == "2") ListarDetalhesMetas();
+            else if (escolha == "3") SalvarMetas();
+            else if (escolha == "4") CarregarMetas();
+            else if (escolha == "5") RegistrarEvento();
         }
     }
 
@@ -58,35 +58,29 @@ public class GerenciadorDeMetas
 
     public void CriarMeta()
     {
-        Console.WriteLine("The types of Metas are:");
-        Console.WriteLine("  1. Simple Meta");
-        Console.WriteLine("  2. Eternal Meta");
-        Console.WriteLine("  3. Checklist Meta");
-        Console.Write("Which type of goal would you like to create? ");
-        string type = Console.ReadLine();
+        Console.WriteLine("Os tipos de Metas são:");
+        Console.WriteLine("  1. Meta Simples");
+        Console.WriteLine("  2. Meta Eterna");
+        Console.WriteLine("  3. Meta de Lista de Tarefas");
+        Console.Write("Qual tipo de meta você gostaria de criar? ");
+        string tipo = Console.ReadLine();
 
-        Console.Write("What is the name of your goal? ");
-        string name = Console.ReadLine();
-        Console.Write("What is a short description of it? ");
-        string desc = Console.ReadLine();
-        Console.Write("What is the amount of points associated with this goal? ");
-        int points = int.Parse(Console.ReadLine());
+        Console.Write("Qual é o nome da sua meta? ");
+        string nome = Console.ReadLine();
+        Console.Write("Qual é uma breve descrição dela? ");
+        string descricao = Console.ReadLine();
+        Console.Write("Qual é a quantidade de pontos associada a esta meta? ");
+        int pontos = int.Parse(Console.ReadLine());
 
-        if (type == "1")
+        if (tipo == "1") _metas.Add(new MetaSimples(nome, descricao, pontos));
+        else if (tipo == "2") _metas.Add(new MetaEterna(nome, descricao, pontos));
+        else if (tipo == "3")
         {
-            _metas.Add(new MetaSimples(name, desc, points));
-        }
-        else if (type == "2")
-        {
-            _metas.Add(new MetaEterna(name, desc, points));
-        }
-        else if (type == "3")
-        {
-            Console.Write("How many times does this goal need to be accomplished for a bonus? ");
-            int target = int.Parse(Console.ReadLine());
-            Console.Write("What is the bonus for accomplishing it that many times? ");
+            Console.Write("Quantas vezes essa meta precisa ser cumprida para ganhar um bônus? ");
+            int alvo = int.Parse(Console.ReadLine());
+            Console.Write("Qual é o bônus por cumpri-la tantas vezes? ");
             int bonus = int.Parse(Console.ReadLine());
-            _metas.Add(new MetaDeListaDeTarefas(name, desc, points, target, bonus));
+            _metas.Add(new MetaDeListaDeTarefas(nome, descricao, pontos, alvo, bonus));
         }
     }
 
@@ -94,22 +88,22 @@ public class GerenciadorDeMetas
     {
         ListarNomesMetas();
         Console.Write("Qual meta você cumpriu? ");
-        int index = int.Parse(Console.ReadLine()) - 1;
-        int earned = _metas[index].RegistrarEvento();
-        _pontuacao += earned;
-        Console.WriteLine($"Parabéns! Você ganhou {earned} points!");
+        int indice = int.Parse(Console.ReadLine()) - 1;
+        int ganhos = _metas[indice].RegistrarEvento();
+        _pontuacao += ganhos;
+        Console.WriteLine($"Parabéns! Você ganhou {ganhos} pontos!");
     }
 
     public void SalvarMetas()
     {
         Console.Write("Qual é o nome do arquivo para o arquivo de metas? ");
-        string filename = Console.ReadLine();
-        using (StreamWriter output = new StreamWriter(filename))
+        string nomeArquivo = Console.ReadLine();
+        using (StreamWriter saida = new StreamWriter(nomeArquivo))
         {
-            output.WriteLine(_pontuacao);
-            foreach (Meta g in _metas)
+            saida.WriteLine(_pontuacao);
+            foreach (Meta m in _metas)
             {
-                output.WriteLine(g.ObterRepresentacaoEmTexto());
+                saida.WriteLine(m.ObterRepresentacaoEmTexto());
             }
         }
     }
@@ -117,23 +111,23 @@ public class GerenciadorDeMetas
     public void CarregarMetas()
     {
         Console.Write("Qual é o nome do arquivo para o arquivo de metas? ");
-        string filename = Console.ReadLine();
-        string[] lines = File.ReadAllLines(filename);
-        _pontuacao = int.Parse(lines[0]);
+        string nomeArquivo = Console.ReadLine();
+        string[] linhas = File.ReadAllLines(nomeArquivo);
+        _pontuacao = int.Parse(linhas[0]);
         _metas.Clear();
 
-        for (int i = 1; i < lines.Length; i++)
+        for (int i = 1; i < linhas.Length; i++)
         {
-            string[] parts = lines[i].Split(":");
-            string type = parts[0];
-            string[] data = parts[1].Split(",");
+            string[] partes = linhas[i].Split(":");
+            string tipo = partes[0];
+            string[] dados = partes[1].Split(",");
 
-            if (type == "MetaSimples")
-                _metas.Add(new MetaSimples(data[0], data[1], int.Parse(data[2]), bool.Parse(data[3])));
-            else if (type == "MetaEterna")
-                _metas.Add(new MetaEterna(data[0], data[1], int.Parse(data[2])));
-            else if (type == "MetaDeListaDeTarefas")
-                _metas.Add(new MetaDeListaDeTarefas(data[0], data[1], int.Parse(data[2]), int.Parse(data[4]), int.Parse(data[3]), int.Parse(data[5])));
+            if (tipo == "MetaSimples")
+                _metas.Add(new MetaSimples(dados[0], dados[1], int.Parse(dados[2]), bool.Parse(dados[3])));
+            else if (tipo == "MetaEterna")
+                _metas.Add(new MetaEterna(dados[0], dados[1], int.Parse(dados[2])));
+            else if (tipo == "MetaDeListaDeTarefas")
+                _metas.Add(new MetaDeListaDeTarefas(dados[0], dados[1], int.Parse(dados[2]), int.Parse(dados[4]), int.Parse(dados[3]), int.Parse(dados[5])));
         }
     }
 }
