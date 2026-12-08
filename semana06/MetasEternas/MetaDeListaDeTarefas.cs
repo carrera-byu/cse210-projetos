@@ -36,7 +36,7 @@ public class MetaDeListaDeTarefas : Meta
     public override string ObterDetalhesEmTexto()
     {
         string checkbox = EstaConcluida() ? "[X]" : "[ ]";
-        return $"{checkbox} {_nomeCurto} ({_descricao}) -- Currently completed: {_quantidadeConcluida}/{_metaAlvo}";
+        return $"{checkbox} {_nomeCurto} ({_descricao}) -- Concluído atualmente: {_quantidadeConcluida}/{_metaAlvo}";
     }
 
     public override string ObterRepresentacaoEmTexto()

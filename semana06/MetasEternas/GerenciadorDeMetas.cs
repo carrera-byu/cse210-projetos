@@ -15,13 +15,13 @@ public class GerenciadorDeMetas
         while (choice != "6")
         {
             ExibirInfoJogador();
-            Console.WriteLine("Menu Options:");
+            Console.WriteLine("Opções do Menu:");
             Console.WriteLine("  1. Create New Meta");
             Console.WriteLine("  2. List Metas");
             Console.WriteLine("  3. Save Metas");
             Console.WriteLine("  4. Load Metas");
-            Console.WriteLine("  5. Record Event");
-            Console.WriteLine("  6. Quit");
+            Console.WriteLine("  5. Registrar Evento");
+            Console.WriteLine("  6. Sair");
             Console.Write("Select a choice from the menu: ");
             choice = Console.ReadLine();
 
@@ -35,7 +35,7 @@ public class GerenciadorDeMetas
 
     public void ExibirInfoJogador()
     {
-        Console.WriteLine($"\nYou have {_pontuacao} points.\n");
+        Console.WriteLine($"\nVocê tem {_pontuacao} pontos.\n");
     }
 
     public void ListarNomesMetas()
@@ -48,7 +48,7 @@ public class GerenciadorDeMetas
 
     public void ListarDetalhesMetas()
     {
-        Console.WriteLine("\nThe goals are:");
+        Console.WriteLine("\nAs metas são:");
         for (int i = 0; i < _metas.Count; i++)
         {
             Console.WriteLine($"{i + 1}. {_metas[i].ObterDetalhesEmTexto()}");
@@ -93,16 +93,16 @@ public class GerenciadorDeMetas
     public void RegistrarEvento()
     {
         ListarNomesMetas();
-        Console.Write("Which goal did you accomplish? ");
+        Console.Write("Qual meta você cumpriu? ");
         int index = int.Parse(Console.ReadLine()) - 1;
         int earned = _metas[index].RegistrarEvento();
         _pontuacao += earned;
-        Console.WriteLine($"Congratulations! You have earned {earned} points!");
+        Console.WriteLine($"Parabéns! Você ganhou {earned} points!");
     }
 
     public void SalvarMetas()
     {
-        Console.Write("What is the filename for the goal file? ");
+        Console.Write("Qual é o nome do arquivo para o arquivo de metas? ");
         string filename = Console.ReadLine();
         using (StreamWriter output = new StreamWriter(filename))
         {
@@ -116,7 +116,7 @@ public class GerenciadorDeMetas
 
     public void CarregarMetas()
     {
-        Console.Write("What is the filename for the goal file? ");
+        Console.Write("Qual é o nome do arquivo para o arquivo de metas? ");
         string filename = Console.ReadLine();
         string[] lines = File.ReadAllLines(filename);
         _pontuacao = int.Parse(lines[0]);
